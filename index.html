@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEN | Магазин Кроссовок</title>
+    <style>
+        /* СТИЛИ CSS (Дизайн в стиле Nike) */
+        :root {
+            --nike-black: #111;
+            --nike-grey: #f5f5f5;
+            --accent: #ff4500;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Шапка */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: fixed;
+            width: 100%;
+            background: white;
+            z-index: 1000;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            cursor: pointer;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--nike-black);
+            font-weight: 600;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        nav ul li a:hover {
+            color: #777;
+        }
+
+        .cart-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--nike-black);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 11px;
+        }
+
+        /* Главный контент */
+        main {
+            padding-top: 100px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .hero h1 {
+            font-size: 70px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        /* Сетка товаров */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 15px;
+            padding: 20px 40px;
+        }
+
+        .product-card {
+            background: #fff;
+            transition: 0.3s;
+            margin-bottom: 30px;
+        }
+
+        .img-container {
+            background: var(--nike-grey);
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-card img {
+            width: 100%;
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 15px 0;
+        }
+
+        .p-name { font-weight: 600; font-size: 16px; }
+        .p-cat { color: #757575; font-size: 14px; }
+        .p-price { font-weight: 600; margin-top: 8px; }
+
+        .add-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: var(--nike-black);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .add-btn:hover { opacity: 0.8; }
+
+        /* Стилизация Корзины (Модальное окно) */
+        .cart-overlay {
+            position: fixed;
+            top: 0; right: -100%;
+            width: 400px; height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 2000;
+            transition: 0.4s ease;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-overlay.active { right: 0; }
+
+        .close-cart {
+            font-size: 30px;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+
+        .cart-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        #cart-items-list {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .cart-item img { width: 80px; margin-right: 15px; background: #eee; }
+
+        .total-section {
+            border-top: 2px solid #111;
+            padding-top: 20px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--nike-black);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        /* Затенение при открытой корзине */
+        .backdrop {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1500;
+        }
+        .backdrop.active { display: block; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">TEN</div>
+        <nav>
+            <ul>
+                <li><a href="#">Новинки</a></li>
+                <li><a href="#">Мужчины</a></li>
+                <li><a href="#">Женщины</a></li>
+                <li><a href="#">Спорт</a></li>
+            </ul>
+        </nav>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 <span id="cart-count">0</span>
+        </button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>TEN VELOCITY</h1>
+            <p>Превосходи ожидания. Твоя скорость начинается здесь.</p>
+        </section>
+
+        <div class="products-grid" id="grid">
+            </div>
+    </main>
+
+    <div class="backdrop" id="backdrop" onclick="toggleCart()"></div>
+    <div class="cart-overlay" id="cart-overlay">
+        <div class="close-cart" onclick="toggleCart()">&times;</div>
+        <h2 class="cart-title">Корзина</h2>
+        <div id="cart-items-list">
+            </div>
+        <div class="total-section">
+            <h3>Итого: <span id="total-price">0</span> ₽</h3>
+            <button class="checkout-btn">Оформить заказ</button>
+        </div>
+    </div>
+
+    <script>
+        // ДАННЫЕ О ТОВАРАХ (12 позиций)
+        const products = [
+            { id: 1, name: "TEN Air Max 90", cat: "Мужские кроссовки", price: 12999, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=400" },
+            { id: 2, name: "TEN Runner Pro", cat: "Беговая обувь", price: 8500, img: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=400" },
+            { id: 3, name: "TEN Street White", cat: "Повседневные", price: 7200, img: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&q=80&w=400" },
+            { id: 4, name: "TEN Jordan Retro", cat: "Баскетбол", price: 15400, img: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&q=80&w=400" },
+            { id: 5, name: "TEN Zoom Fly", cat: "Профессиональный бег", price: 11200, img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80&w=400" },
+            { id: 6, name: "TEN Dark Stealth", cat: "Лимитированная серия", price: 18900, img: "https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&q=80&w=400" },
+            { id: 7, name: "TEN Air Force Blue", cat: "Мужские кроссовки", price: 9900, img: "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&q=80&w=400" },
+            { id: 8, name: "TEN Classic One", cat: "Классика", price: 6500, img: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&q=80&w=400" },
+            { id: 9, name: "TEN Sport Pink", cat: "Женские кроссовки", price: 8800, img: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&q=80&w=400" },
+            { id: 10, name: "TEN Speedster", cat: "Лёгкие кроссовки", price: 7900, img: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&q=80&w=400" },
+            { id: 11, name: "TEN Mountain Peak", cat: "Трекинг", price: 13500, img: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&q=80&w=400" },
+            { id: 12, name: "TEN Urban Future", cat: "Футуризм", price: 21000, img: "https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&q=80&w=400" }
+        ];
+
+        let cart = [];
+
+        // РЕНДЕР КАРТОЧЕК
+        const grid = document.getElementById('grid');
+        products.forEach(p => {
+            grid.innerHTML += `
+                <div class="product-card">
+                    <div class="img-container">
+                        <img src="${p.img}" alt="${p.name}">
+                    </div>
+                    <div class="product-info">
+                        <p class="p-name">${p.name}</p>
+                        <p class="p-cat">${p.cat}</p>
+                        <p class="p-price">${p.price.toLocaleString()} ₽</p>
+                        <button class="add-btn" onclick="addToCart(${p.id})">Добавить в корзину</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        // ЛОГИКА КОРЗИНЫ
+        function toggleCart() {
+            document.getElementById('cart-overlay').classList.toggle('active');
+            document.getElementById('backdrop').classList.toggle('active');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCartUI();
+            
+            // Маленький эффект при добавлении
+            const btn = event.target;
+            btn.innerText = "Добавлено ✓";
+            btn.style.background = "#4CAF50";
+            setTimeout(() => {
+                btn.innerText = "Добавить в корзину";
+                btn.style.background = "#111";
+            }, 1000);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-items-list');
+            const count = document.getElementById('cart-count');
+            const total = document.getElementById('total-price');
+            
+            list.innerHTML = "";
+            let totalPrice = 0;
+
+            cart.forEach((item, index) => {
+                totalPrice += item.price;
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.img}">
+                        <div>
+                            <p style="font-weight:600">${item.name}</p>
+                            <p>${item.price.toLocaleString()} ₽</p>
+                            <button onclick="removeFromCart(${index})" style="border:none; background:none; color:red; cursor:pointer; font-size:12px; margin-top:5px">Удалить</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            count.innerText = cart.length;
+            total.innerText = totalPrice.toLocaleString();
+        }
+    </script>
+</body>
+</html>
